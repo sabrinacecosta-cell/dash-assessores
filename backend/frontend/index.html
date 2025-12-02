@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Dashboard de Vendas - Assessores</title>
+  <style>
+    :root{--accent:#0b6ef6;--muted:#666;--card:#fff;--bg:#f4f6fb}
+    body{font-family:Inter,system-ui,Segoe UI,Roboto,"Helvetica Neue",Arial;background:var(--bg);margin:0;padding:28px;color:#111}
+    .container{max-width:1100px;margin:0 auto}
+    .card{background:var(--card);border-radius:12px;box-shadow:0 6px 18px rgba(16,24,40,.08);padding:18px;margin-bottom:18px}
+    h1{font-size:20px;margin:0 0 6px}
+    .muted{color:var(--muted);font-size:13px}
+    .row{display:flex;gap:12px;align-items:center;margin-top:12px}
+    input,button{padding:10px 12px;border-radius:8px;border:1px solid #e6e9f2;font-size:14px}
+    button{background:var(--accent);color:#fff;border:none;cursor:pointer;box-shadow:0 4px 10px rgba(11,110,246,.12)}
+    table{width:100%;border-collapse:collapse;margin-top:12px}
+    th,td{padding:10px;border-bottom:1px solid #eef1f8;text-align:left;font-size:14px}
+    th{background:#fbfcff;color:#223}
+    .small{font-size:13px;color:#556}
+    #logout{background:transparent;color:var(--accent);border:1px solid var(--accent)}
+    .empty{padding:24px;text-align:center;color:var(--muted)}
+    .top-right{display:flex;gap:8px;align-items:center}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="card" id="panel-login">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <div>
+          <h1>Painel de Vendas — Assessores</h1>
+          <div class="muted">Entre com seu e-mail para ver apenas suas vendas</div>
+        </div>
+        <div class="top-right">
+          <div id="user-name" class="small" style="display:none"></div>
+          <button id="logout" style="display:none">Sair</button>
+        </div>
+      </div>
+
+      <div id="login-form" style="margin-top:14px">
+        <div style="max-width:520px">
+          <div style="display:flex;gap:8px">
+            <input id="email" placeholder="email@exemplo.com" type="email" />
+            <input id="senha" placeholder="senha" type="password" />
+            <button id="btn-login">Entrar</button>
+          </div>
+          <div class="muted" style="margin-top:8px">Use as credenciais fornecidas pela administração.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" id="panel-data" style="display:none">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <div>
+          <h1>Minhas vendas</h1>
+          <div class="muted" id="count-info"></div>
+        </div>
+        <div>
+          <button id="btn-refresh">Atualizar</button>
+        </div>
+      </div>
+
+      <div id="table-wrap" style="margin-top:12px"></div>
+    </div>
+  </div>
+
+  <script>
+    // ajuste automático: usa localhost:3001 em dev
+    const API = 'http://localhost:3001';
+    const tokenKey = 'auth_token_vendas';
+    const elements = {
+      loginForm: document.getElementById('login-form'),
+      panelData: document.getElementById('panel-data'),
+      email: document.getElementById('email'),
+      senha: document.getElementById('senha'),
+      btnLogin: document.getElementById('btn-login'),
+      btnRefresh: document.getElementById('btn-refresh'),
+      tableWrap: document.getElementById('table-wrap'),
+      userName: document.getElementById('user-name'),
+      logout: document.getElementById('logout'),
+      countInfo: document.getElementById('count-info')
+    };
+
+    function setToken(t){ if(t) localStorage.setItem(tokenKey,t); else localStorage.removeItem(tokenKey); }
+    function getToken(){ return localStorage.getItem(tokenKey); }
+
+    async function login(){
+      const email = elements.email.value.trim();
+      const senha = elements.senha.value.trim();
+      if(!email || !senha) return alert('Preencha email e senha');
+      const res = await fetch(`${API}/login`, {
+        method:'POST',
+        headers: {'Content-Type':'application/json'},
+        body: JSON.stringify({ email, senha })
+      });
+      if(!res.ok){ const e = await res.json().catch(()=>({})); return alert(e.error||'Erro no login'); }
+      const body = await res.json();
+      setToken(body.token);
+      elements.userName.textContent = body.nome;
+      showDataPanel();
+      await fetchVendas();
+    }
+
+    async function fetchVendas(){
+      const token = getToken();
+      if(!token) return showLoginPanel();
+      elements.tableWrap.innerHTML = '<div class="empty">Carregando...</div>';
+      const res = await fetch(`${API}/vendas`, { headers: { Authorization: 'Bearer '+token }});
+      if(res.status===401){ setToken(null); return showLoginPanel(); }
+      if(!res.ok){ elements.tableWrap.innerHTML = '<div class="empty">Erro ao carregar</div>'; return; }
+      const rows = await res.json();
+      elements.countInfo.textContent = `${rows.length} registros`;
+      if(!rows.length){ elements.tableWrap.innerHTML = '<div class="empty">Nenhuma venda encontrada.</div>'; return; }
+
+      const cols = Object.keys(rows[0]);
+      const th = cols.map(c=>`<th>${c}</th>`).join('');
+      const trs = rows.slice(0,200).map(r=>`<tr>${cols.map(c=>' <td>'+ (r[c]===null? '': escapeHtml(String(r[c]))) +'</td>').join('')}</tr>`).join('');
+      elements.tableWrap.innerHTML = `<table><thead><tr>${th}</tr></thead><tbody>${trs}</tbody></table>`;
+    }
+
+    function escapeHtml(s){ return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+    function showLoginPanel(){
+      elements.panelData.style.display='none';
+      elements.loginForm.style.display='block';
+      elements.userName.style.display='none';
+      elements.logout.style.display='none';
+    }
+    function showDataPanel(){
+      elements.panelData.style.display='block';
+      elements.loginForm.style.display='none';
+      elements.userName.style.display='inline-block';
+      elements.logout.style.display='inline-block';
+    }
+
+    elements.btnLogin.addEventListener('click', login);
+    elements.btnRefresh.addEventListener('click', fetchVendas);
+    elements.logout.addEventListener('click', ()=>{
+      setToken(null);
+      showLoginPanel();
+    });
+
+    (async ()=>{
+      const token = getToken();
+      if(token){
+        try{
+          const res = await fetch(`${API}/me`, { headers:{ Authorization:'Bearer '+token }});
+          if(res.ok){
+            const j = await res.json();
+            elements.userName.textContent = j.assessor || j.email || '';
+            showDataPanel();
+            fetchVendas();
+            return;
+          }
+        }catch(e){ /* ignore */ }
+      }
+      showLoginPanel();
+    })();
+  </script>
+</body>
+</html>

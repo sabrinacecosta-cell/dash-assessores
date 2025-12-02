@@ -1,0 +1,8 @@
+node_modules/ 
+.vscode/ 
+*.log 
+__pycache__/ 
+*.pyc 
+vendas.db
+vendas.csv
+backend/node_modules/
