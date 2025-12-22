@@ -1,17 +1,15 @@
 import pandas as pd
 from sqlalchemy import create_engine, text
 
-CSV_PATH = "vendas.csv"   # caminho do CSV na mesma pasta
+CSV_PATH = "vendas.csv"  
 DB_PATH = "vendas.db"
 TABLE_NAME = "vendas"
 
 print("Lendo CSV...")
 df = pd.read_csv(CSV_PATH, dtype=str, encoding='utf-8', sep=';')
 
-# Normaliza nomes das colunas
 df.columns = [c.strip().lower().replace(' ', '_') for c in df.columns]
 
-# Tenta converter valores monetários para número
 for col in df.columns:
     if 'valor' in col:
         df[col] = (

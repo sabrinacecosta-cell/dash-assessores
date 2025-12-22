@@ -78,8 +78,8 @@ app.get("/vendas", auth, (req, res) => {
   });
 });
 
-// fallback
+
 app.use((req, res) => res.status(404).json({ error: "Not found" }));
 
-const PORT = 3001;
-app.listen(PORT, () => console.log(`Servidor rodando na porta ${PORT}`));
+const PORT = process.env.PORT || 3001;
+app.listen(PORT, () => console.log(`Servidor rodando na porta ${PORT}`));cc
