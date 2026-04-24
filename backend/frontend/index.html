@@ -1,161 +1,846 @@
 <!doctype html>
 <html lang="pt-BR">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>Dashboard de Vendas - Assessores</title>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>Dashboard — Assessores</title>
   <style>
-    :root{--accent:#0b6ef6;--muted:#666;--card:#fff;--bg:#f4f6fb}
-    body{font-family:Inter,system-ui,Segoe UI,Roboto,"Helvetica Neue",Arial;background:var(--bg);margin:0;padding:28px;color:#111}
-    .container{max-width:1100px;margin:0 auto}
-    .card{background:var(--card);border-radius:12px;box-shadow:0 6px 18px rgba(16,24,40,.08);padding:18px;margin-bottom:18px}
-    h1{font-size:20px;margin:0 0 6px}
+    :root{--accent:#0b6ef6;--accent2:#0952c6;--muted:#666;--card:#fff;--bg:#f4f6fb;--red:#e03}
+    *{box-sizing:border-box}
+    body{font-family:Inter,system-ui,"Segoe UI",Roboto,"Helvetica Neue",Arial;background:var(--bg);margin:0;color:#111}
+    a{color:var(--accent)}
+
+    /* ── layout ── */
+    .app-header{background:#fff;border-bottom:1px solid #e6e9f2;padding:0 28px;display:flex;align-items:center;justify-content:space-between;height:56px;position:sticky;top:0;z-index:100}
+    .app-header h1{font-size:16px;font-weight:700;margin:0}
+    .user-info{display:flex;align-items:center;gap:12px;font-size:13px;color:var(--muted)}
+    .container{max-width:1200px;margin:0 auto;padding:24px 28px}
+
+    /* ── nav tabs ── */
+    .nav-tabs{display:flex;gap:4px;padding:16px 28px 0;background:#fff;border-bottom:1px solid #e6e9f2}
+    .nav-tab{padding:10px 20px;border:none;background:transparent;cursor:pointer;font-size:14px;font-weight:500;color:var(--muted);border-bottom:2px solid transparent;margin-bottom:-1px;border-radius:4px 4px 0 0}
+    .nav-tab.active{color:var(--accent);border-bottom-color:var(--accent);background:#f4f8ff}
+
+    /* ── cards ── */
+    .card{background:var(--card);border-radius:12px;box-shadow:0 4px 14px rgba(16,24,40,.07);padding:20px;margin-bottom:18px}
+    .card h2{font-size:15px;margin:0 0 4px}
     .muted{color:var(--muted);font-size:13px}
-    .row{display:flex;gap:12px;align-items:center;margin-top:12px}
-    input,button{padding:10px 12px;border-radius:8px;border:1px solid #e6e9f2;font-size:14px}
-    button{background:var(--accent);color:#fff;border:none;cursor:pointer;box-shadow:0 4px 10px rgba(11,110,246,.12)}
-    table{width:100%;border-collapse:collapse;margin-top:12px}
-    th,td{padding:10px;border-bottom:1px solid #eef1f8;text-align:left;font-size:14px}
-    th{background:#fbfcff;color:#223}
-    .small{font-size:13px;color:#556}
-    #logout{background:transparent;color:var(--accent);border:1px solid var(--accent)}
-    .empty{padding:24px;text-align:center;color:var(--muted)}
-    .top-right{display:flex;gap:8px;align-items:center}
+
+    /* ── buttons ── */
+    button{cursor:pointer;border-radius:8px;font-size:14px;padding:9px 14px;border:none}
+    .btn-primary{background:var(--accent);color:#fff;font-weight:600}
+    .btn-primary:hover{background:var(--accent2)}
+    .btn-outline{background:#fff;color:var(--accent);border:1.5px solid var(--accent)}
+    .btn-outline:hover{background:#f0f5ff}
+    .btn-ghost{background:transparent;color:var(--muted);border:1px solid #e6e9f2}
+    .btn-ghost:hover{background:#f4f6fb}
+    .btn-danger{background:#fff;color:var(--red);border:1px solid #fcc}
+    .btn-danger:hover{background:#fff5f5}
+    .btn-sm{padding:5px 10px;font-size:13px}
+    .btn-green{background:#16a34a;color:#fff;font-weight:600}
+    .btn-green:hover{background:#15803d}
+
+    /* ── inputs ── */
+    input,select{padding:9px 12px;border-radius:8px;border:1px solid #d1d5e0;font-size:14px;outline:none}
+    input:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(11,110,246,.1)}
+
+    /* ── table ── */
+    table{width:100%;border-collapse:collapse}
+    th,td{padding:10px 12px;border-bottom:1px solid #eef1f8;font-size:13px;text-align:left}
+    th{background:#f8f9fc;color:#445;font-weight:600;white-space:nowrap}
+    tr:last-child td{border-bottom:none}
+    tr:hover td{background:#fafbff}
+    .text-right{text-align:right}
+    .text-center{text-align:center}
+
+    /* ── simulador ── */
+    .sim-modal-toggle{display:flex;gap:8px;margin-bottom:24px}
+    .sim-modal-btn{padding:10px 22px;font-size:14px;font-weight:600;border:2px solid #e6e9f2;background:#fff;color:#445;border-radius:10px}
+    .sim-modal-btn.active{border-color:var(--accent);background:#eef4ff;color:var(--accent)}
+
+    .grupos-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px;margin-bottom:28px}
+    .grupo-card{background:#fff;border-radius:12px;box-shadow:0 3px 10px rgba(16,24,40,.07);padding:20px;border:1.5px solid #e6e9f2;transition:box-shadow .15s,border-color .15s}
+    .grupo-card:hover{box-shadow:0 6px 20px rgba(11,110,246,.12);border-color:#b8d0fa}
+    .grupo-card .num{font-size:20px;font-weight:700;color:#111;margin-bottom:4px}
+    .grupo-card .media-tag{display:inline-block;background:#eef4ff;color:var(--accent);font-size:12px;font-weight:600;padding:3px 10px;border-radius:20px;margin-bottom:10px}
+    .grupo-card .media-tag.no-media{background:#fff8e1;color:#b45309}
+    .grupo-card .media-texto{font-size:13px;color:#556;margin-bottom:14px;line-height:1.5}
+    .grupo-card .card-actions{display:flex;gap:8px;flex-wrap:wrap}
+
+    .cotas-header{display:flex;align-items:center;gap:16px;margin-bottom:18px;flex-wrap:wrap}
+    .grupo-info-strip{display:flex;gap:18px;flex-wrap:wrap;margin-bottom:18px}
+    .info-item{background:#f8f9fc;border-radius:8px;padding:10px 14px;font-size:13px}
+    .info-item .label{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.5px;margin-bottom:2px}
+    .info-item .value{font-weight:600;color:#111}
+
+    .redutor-toggle{display:flex;gap:0;margin-bottom:16px;border:1.5px solid var(--accent);border-radius:8px;overflow:hidden;width:fit-content}
+    .redutor-btn{padding:8px 18px;font-size:13px;font-weight:600;border:none;background:#fff;color:var(--accent);border-radius:0}
+    .redutor-btn.active{background:var(--accent);color:#fff}
+    .redutor-btn:first-child{border-right:1.5px solid var(--accent)}
+
+    .qtde-input{width:64px;text-align:center;padding:6px 4px}
+
+    /* ── simulação fixa ── */
+    .sim-bottom{margin-top:32px;border-top:2px solid #e6e9f2;padding-top:24px}
+    .sim-bottom-grid{display:grid;grid-template-columns:1fr 340px;gap:20px;align-items:start}
+    .sim-section-title{font-size:15px;font-weight:700;margin:0 0 12px;color:#111}
+    .resumo-grid{display:flex;flex-direction:column;gap:8px}
+    .resumo-row{display:flex;justify-content:space-between;font-size:13px;padding:7px 0;border-bottom:1px solid #f0f0f0}
+    .resumo-row:last-child{border-bottom:none;font-weight:700;font-size:14px;padding-top:10px}
+    .sim-actions{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}
+
+    .empty-sim{padding:28px;text-align:center;color:var(--muted);font-size:13px;background:#f8f9fc;border-radius:8px}
+
+    .tag-redutor{display:inline-block;background:#fff3cd;color:#856404;font-size:11px;font-weight:600;padding:2px 7px;border-radius:4px}
+    .tag-sem-redutor{display:inline-block;background:#e8f5e9;color:#2e7d32;font-size:11px;font-weight:600;padding:2px 7px;border-radius:4px}
+
+    /* ── vendas ── */
+    #tab-vendas .top-bar{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;flex-wrap:wrap;gap:12px}
+    .sel-ano{display:flex;gap:8px}
+    .sel-ano button{padding:7px 16px;font-size:13px;font-weight:600;border:1.5px solid #e6e9f2;background:#fff;color:#445;border-radius:8px}
+    .sel-ano button.active{border-color:var(--accent);background:#eef4ff;color:var(--accent)}
+
+    /* ── login ── */
+    #screen-login{min-height:100vh;display:flex;align-items:center;justify-content:center;background:var(--bg)}
+    .login-box{background:#fff;border-radius:16px;box-shadow:0 8px 32px rgba(16,24,40,.12);padding:40px;width:100%;max-width:400px}
+    .login-box h1{font-size:22px;margin:0 0 6px}
+    .login-box .sub{color:var(--muted);font-size:14px;margin-bottom:28px}
+    .login-box .field{margin-bottom:14px}
+    .login-box .field label{display:block;font-size:13px;font-weight:600;margin-bottom:5px}
+    .login-box .field input{width:100%}
+    .login-error{color:var(--red);font-size:13px;margin-top:10px;display:none}
+
+    /* ── misc ── */
+    .loading{padding:32px;text-align:center;color:var(--muted)}
+    .badge{display:inline-block;background:#e8f5e9;color:#2e7d32;font-size:11px;font-weight:700;padding:2px 8px;border-radius:4px}
+    .badge.red{background:#fce8e8;color:#c00}
+    @media(max-width:700px){
+      .sim-bottom-grid{grid-template-columns:1fr}
+      .grupos-grid{grid-template-columns:1fr}
+      .container{padding:14px}
+      .nav-tabs{padding:12px 14px 0}
+    }
   </style>
 </head>
 <body>
-  <div class="container">
-    <div class="card" id="panel-login">
-      <div style="display:flex;justify-content:space-between;align-items:center">
-        <div>
-          <h1>Painel de Vendas — Assessores</h1>
-          <div class="muted">Entre com seu e-mail para ver apenas suas vendas</div>
-        </div>
-        <div class="top-right">
-          <div id="user-name" class="small" style="display:none"></div>
-          <button id="logout" style="display:none">Sair</button>
-        </div>
-      </div>
 
-      <div id="login-form" style="margin-top:14px">
-        <div style="max-width:520px">
-          <div style="display:flex;gap:8px">
-            <input id="email" placeholder="email@exemplo.com" type="email" />
-            <input id="senha" placeholder="senha" type="password" />
-            <button id="btn-login">Entrar</button>
-          </div>
-          <div class="muted" style="margin-top:8px">Use as credenciais fornecidas pela administração.</div>
-        </div>
-      </div>
+<!-- ═══════════════════════════ LOGIN ═══════════════════════════ -->
+<div id="screen-login">
+  <div class="login-box">
+    <h1>Painel de Assessores</h1>
+    <div class="sub">Entre com suas credenciais para acessar</div>
+    <div class="field">
+      <label>E-mail</label>
+      <input id="inp-email" type="email" placeholder="email@exemplo.com" autocomplete="username"/>
     </div>
+    <div class="field">
+      <label>Senha</label>
+      <input id="inp-senha" type="password" placeholder="••••••" autocomplete="current-password"/>
+    </div>
+    <button class="btn-primary" style="width:100%;margin-top:6px" id="btn-login">Entrar</button>
+    <div class="login-error" id="login-error"></div>
+  </div>
+</div>
 
-    <div class="card" id="panel-data" style="display:none">
-      <div style="display:flex;justify-content:space-between;align-items:center">
-        <div>
-          <h1>Minhas vendas</h1>
-          <div class="muted" id="count-info"></div>
-        </div>
-        <div>
-          <button id="btn-refresh">Atualizar</button>
-        </div>
-      </div>
+<!-- ═══════════════════════════ MAIN APP ═══════════════════════════ -->
+<div id="screen-app" style="display:none">
 
-      <div id="table-wrap" style="margin-top:12px"></div>
+  <div class="app-header">
+    <h1>Dashboard de Assessores</h1>
+    <div class="user-info">
+      <span id="hdr-nome"></span>
+      <button class="btn-ghost btn-sm" id="btn-logout">Sair</button>
     </div>
   </div>
 
-  <script>
-    // ajuste automático: usa localhost:3001 em dev
-    const API = 'http://localhost:3001';
-    const tokenKey = 'auth_token_vendas';
-    const elements = {
-      loginForm: document.getElementById('login-form'),
-      panelData: document.getElementById('panel-data'),
-      email: document.getElementById('email'),
-      senha: document.getElementById('senha'),
-      btnLogin: document.getElementById('btn-login'),
-      btnRefresh: document.getElementById('btn-refresh'),
-      tableWrap: document.getElementById('table-wrap'),
-      userName: document.getElementById('user-name'),
-      logout: document.getElementById('logout'),
-      countInfo: document.getElementById('count-info')
-    };
+  <div class="nav-tabs">
+    <button class="nav-tab active" data-tab="simulador">Simulador</button>
+    <button class="nav-tab" data-tab="vendas">Vendas</button>
+    <button class="nav-tab" data-tab="metricas">Métricas</button>
+  </div>
 
-    function setToken(t){ if(t) localStorage.setItem(tokenKey,t); else localStorage.removeItem(tokenKey); }
-    function getToken(){ return localStorage.getItem(tokenKey); }
+  <!-- ─────── TAB SIMULADOR ─────── -->
+  <div id="tab-simulador" class="container">
 
-    async function login(){
-      const email = elements.email.value.trim();
-      const senha = elements.senha.value.trim();
-      if(!email || !senha) return alert('Preencha email e senha');
-      const res = await fetch(`${API}/login`, {
-        method:'POST',
-        headers: {'Content-Type':'application/json'},
-        body: JSON.stringify({ email, senha })
-      });
-      if(!res.ok){ const e = await res.json().catch(()=>({})); return alert(e.error||'Erro no login'); }
-      const body = await res.json();
-      setToken(body.token);
-      elements.userName.textContent = body.nome;
-      showDataPanel();
-      await fetchVendas();
-    }
+    <div class="sim-modal-toggle">
+      <button class="sim-modal-btn active" id="btn-imovel">🏠 Imóvel</button>
+      <button class="sim-modal-btn" id="btn-auto">🚗 Auto</button>
+    </div>
 
-    async function fetchVendas(){
-      const token = getToken();
-      if(!token) return showLoginPanel();
-      elements.tableWrap.innerHTML = '<div class="empty">Carregando...</div>';
-      const res = await fetch(`${API}/vendas`, { headers: { Authorization: 'Bearer '+token }});
-      if(res.status===401){ setToken(null); return showLoginPanel(); }
-      if(!res.ok){ elements.tableWrap.innerHTML = '<div class="empty">Erro ao carregar</div>'; return; }
-      const rows = await res.json();
-      elements.countInfo.textContent = `${rows.length} registros`;
-      if(!rows.length){ elements.tableWrap.innerHTML = '<div class="empty">Nenhuma venda encontrada.</div>'; return; }
+    <!-- Nível 2 — cards de grupos -->
+    <div id="sim-grupos-view">
+      <div id="sim-grupos-grid" class="grupos-grid">
+        <div class="loading">Carregando grupos...</div>
+      </div>
+    </div>
 
-      const cols = Object.keys(rows[0]);
-      const th = cols.map(c=>`<th>${c}</th>`).join('');
-      const trs = rows.slice(0,200).map(r=>`<tr>${cols.map(c=>' <td>'+ (r[c]===null? '': escapeHtml(String(r[c]))) +'</td>').join('')}</tr>`).join('');
-      elements.tableWrap.innerHTML = `<table><thead><tr>${th}</tr></thead><tbody>${trs}</tbody></table>`;
-    }
+    <!-- Nível 3 — cotas do grupo -->
+    <div id="sim-cotas-view" style="display:none">
+      <div class="cotas-header">
+        <button class="btn-outline btn-sm" id="btn-back-grupos">← Grupos</button>
+        <span style="font-size:16px;font-weight:700" id="cotas-titulo"></span>
+      </div>
 
-    function escapeHtml(s){ return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+      <div class="grupo-info-strip" id="grupo-info-strip"></div>
 
-    function showLoginPanel(){
-      elements.panelData.style.display='none';
-      elements.loginForm.style.display='block';
-      elements.userName.style.display='none';
-      elements.logout.style.display='none';
-    }
-    function showDataPanel(){
-      elements.panelData.style.display='block';
-      elements.loginForm.style.display='none';
-      elements.userName.style.display='inline-block';
-      elements.logout.style.display='inline-block';
-    }
+      <div id="redutor-toggle-wrap" style="display:none;margin-bottom:18px">
+        <div class="redutor-toggle">
+          <button class="redutor-btn active" id="btn-sem-redutor">Sem Redutor</button>
+          <button class="redutor-btn" id="btn-com-redutor">Com Redutor 50%</button>
+        </div>
+      </div>
 
-    elements.btnLogin.addEventListener('click', login);
-    elements.btnRefresh.addEventListener('click', fetchVendas);
-    elements.logout.addEventListener('click', ()=>{
-      setToken(null);
-      showLoginPanel();
+      <div class="card" style="overflow-x:auto">
+        <table id="cotas-table">
+          <thead>
+            <tr>
+              <th>Crédito</th>
+              <th>Cota (financiado)</th>
+              <th class="text-right">Parcela</th>
+              <th class="text-center">QTDE</th>
+              <th class="text-center">Ação</th>
+            </tr>
+          </thead>
+          <tbody id="cotas-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ─── Monte sua simulação + Resumo (sempre visíveis) ─── -->
+    <div class="sim-bottom">
+      <div class="sim-bottom-grid">
+
+        <div>
+          <div class="sim-section-title">🧮 Monte sua simulação</div>
+          <div id="sim-items-wrap">
+            <div class="empty-sim" id="sim-empty">Nenhuma cota adicionada. Navegue pelos grupos e clique em <b>+ Add</b>.</div>
+            <div style="overflow-x:auto">
+              <table id="sim-items-table" style="display:none">
+                <thead>
+                  <tr>
+                    <th>Grupo</th>
+                    <th>Mod.</th>
+                    <th>Crédito</th>
+                    <th class="text-right">Parcela</th>
+                    <th>Redutor</th>
+                    <th class="text-center">QTDE</th>
+                    <th class="text-right">Lance Emb. %</th>
+                    <th class="text-right">Lance Emb. R$</th>
+                    <th class="text-right">Créd. Contemplado</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody id="sim-items-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div class="sim-section-title">📋 Resumo da proposta</div>
+          <div class="card" style="padding:16px">
+            <div class="resumo-grid" id="resumo-grid">
+              <div class="empty-sim" style="text-align:left;padding:12px 0;background:none">Adicione cotas para ver o resumo.</div>
+            </div>
+          </div>
+          <div class="sim-actions">
+            <button class="btn-green" id="btn-excel">📊 Gerar Excel</button>
+            <button class="btn-primary" id="btn-pdf">📄 Gerar PDF</button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div><!-- /tab-simulador -->
+
+  <!-- ─────── TAB VENDAS ─────── -->
+  <div id="tab-vendas" class="container" style="display:none">
+    <div class="card">
+      <div class="top-bar">
+        <div>
+          <h2 style="margin:0 0 4px;font-size:17px">Minhas vendas</h2>
+          <div class="muted" id="vendas-count"></div>
+        </div>
+        <div style="display:flex;gap:10px;align-items:center">
+          <div class="sel-ano">
+            <button class="active" id="btn-2025">2025</button>
+            <button id="btn-2024">2024</button>
+          </div>
+          <button class="btn-outline btn-sm" id="btn-refresh">Atualizar</button>
+        </div>
+      </div>
+      <div id="vendas-wrap" style="overflow-x:auto"><div class="loading">Carregando...</div></div>
+    </div>
+  </div>
+
+  <!-- ─────── TAB MÉTRICAS ─────── -->
+  <div id="tab-metricas" class="container" style="display:none">
+    <div class="card">
+      <h2>Métricas de Contemplação</h2>
+      <div class="muted" id="metricas-filtro-info" style="margin-bottom:16px"></div>
+      <div class="loading" id="metricas-placeholder">Em construção — dados em breve.</div>
+    </div>
+  </div>
+
+</div><!-- /screen-app -->
+
+<!-- libs -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
+
+<script>
+const API = 'http://localhost:3001';
+const TOKEN_KEY = 'auth_token_v2';
+
+// ══════════════════════════════════════════════════
+//  AUTH HELPERS
+// ══════════════════════════════════════════════════
+const getToken = () => localStorage.getItem(TOKEN_KEY);
+const setToken = t => t ? localStorage.setItem(TOKEN_KEY, t) : localStorage.removeItem(TOKEN_KEY);
+
+async function apiGet(path) {
+  const r = await fetch(API + path, { headers: { Authorization: 'Bearer ' + getToken() } });
+  if (r.status === 401) { logout(); throw new Error('401'); }
+  if (!r.ok) throw new Error(await r.text());
+  return r.json();
+}
+
+// ══════════════════════════════════════════════════
+//  LOGIN / LOGOUT
+// ══════════════════════════════════════════════════
+document.getElementById('btn-login').addEventListener('click', async () => {
+  const email = document.getElementById('inp-email').value.trim();
+  const senha = document.getElementById('inp-senha').value.trim();
+  const errEl = document.getElementById('login-error');
+  errEl.style.display = 'none';
+  if (!email || !senha) { errEl.textContent = 'Preencha e-mail e senha.'; errEl.style.display = 'block'; return; }
+  try {
+    const r = await fetch(`${API}/login`, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ email, senha }) });
+    if (!r.ok) { const e = await r.json().catch(()=>({})); throw new Error(e.error || 'Erro'); }
+    const body = await r.json();
+    setToken(body.token);
+    document.getElementById('hdr-nome').textContent = body.nome;
+    showApp();
+  } catch(e) { errEl.textContent = e.message; errEl.style.display = 'block'; }
+});
+
+document.getElementById('inp-senha').addEventListener('keydown', e => { if (e.key === 'Enter') document.getElementById('btn-login').click(); });
+
+function logout() {
+  setToken(null);
+  document.getElementById('screen-login').style.display = 'flex';
+  document.getElementById('screen-app').style.display = 'none';
+}
+
+document.getElementById('btn-logout').addEventListener('click', logout);
+
+function showApp() {
+  document.getElementById('screen-login').style.display = 'none';
+  document.getElementById('screen-app').style.display = 'block';
+  simInit();
+}
+
+// ══════════════════════════════════════════════════
+//  TABS
+// ══════════════════════════════════════════════════
+document.querySelectorAll('.nav-tab').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.nav-tab').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    ['simulador','vendas','metricas'].forEach(t => {
+      document.getElementById('tab-' + t).style.display = btn.dataset.tab === t ? '' : 'none';
     });
+    if (btn.dataset.tab === 'vendas') carregarVendas();
+  });
+});
 
-    (async ()=>{
-      const token = getToken();
-      if(token){
-        try{
-          const res = await fetch(`${API}/me`, { headers:{ Authorization:'Bearer '+token }});
-          if(res.ok){
-            const j = await res.json();
-            elements.userName.textContent = j.assessor || j.email || '';
-            showDataPanel();
-            fetchVendas();
-            return;
-          }
-        }catch(e){ /* ignore */ }
+function switchTab(tab, options = {}) {
+  document.querySelectorAll('.nav-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+  ['simulador','vendas','metricas'].forEach(t => {
+    document.getElementById('tab-' + t).style.display = t === tab ? '' : 'none';
+  });
+  if (tab === 'metricas' && options.grupo) {
+    document.getElementById('metricas-filtro-info').textContent = `Filtrado: Grupo ${options.grupo}`;
+  }
+  if (tab === 'vendas') carregarVendas();
+}
+
+// ══════════════════════════════════════════════════
+//  VENDAS
+// ══════════════════════════════════════════════════
+let vendas_ano = '2025';
+
+async function carregarVendas() {
+  const wrap = document.getElementById('vendas-wrap');
+  wrap.innerHTML = '<div class="loading">Carregando...</div>';
+  try {
+    const rows = await apiGet('/vendas?ano=' + vendas_ano);
+    document.getElementById('vendas-count').textContent = rows.length + ' registros';
+    if (!rows.length) { wrap.innerHTML = '<div class="loading">Nenhuma venda encontrada.</div>'; return; }
+    const cols = Object.keys(rows[0]);
+    const th = cols.map(c => `<th>${esc(c)}</th>`).join('');
+    const trs = rows.slice(0,300).map(r => `<tr>${cols.map(c => `<td>${r[c]==null?'':esc(String(r[c]))}</td>`).join('')}</tr>`).join('');
+    wrap.innerHTML = `<table><thead><tr>${th}</tr></thead><tbody>${trs}</tbody></table>`;
+  } catch(e) { wrap.innerHTML = `<div class="loading">Erro: ${esc(e.message)}</div>`; }
+}
+
+['btn-2025','btn-2024'].forEach(id => {
+  document.getElementById(id).addEventListener('click', function() {
+    document.querySelectorAll('.sel-ano button').forEach(b => b.classList.remove('active'));
+    this.classList.add('active');
+    vendas_ano = id === 'btn-2025' ? '2025' : '2024';
+    carregarVendas();
+  });
+});
+document.getElementById('btn-refresh').addEventListener('click', carregarVendas);
+
+// ══════════════════════════════════════════════════
+//  SIMULADOR — estado
+// ══════════════════════════════════════════════════
+const sim = {
+  modalidade: 'imovel',
+  view: 'grupos',         // 'grupos' | 'cotas'
+  grupos: [],
+  grupoAtual: null,       // objeto grupo
+  cotas: [],              // cotas do grupo atual
+  usarReductor: false,    // false = Sem Redutor, true = Com Redutor
+  temReductor: false,     // se grupo atual possui cotas com redutor
+  items: []               // simulação: [{...}]
+};
+
+const medias = {
+  1035:'3,21%', 1036:'8,09%', 1037:'6,07%', 1038:'5,29%', 1039:'5,16%',
+  1040:'11,37%', 1041:'3,89%', 1042:'6,93%', 1043:'11,80%', 1044:'5,40%',
+  1045:'34,75%', 1047:'16,67%',
+  2125:'10,28%', 2126:'16,49%', 2127:'12,08%', 2128:'43,29%',
+  2132:'78,13%', 2133:'50,00%'
+};
+
+// ══════════════════════════════════════════════════
+//  SIMULADOR — init
+// ══════════════════════════════════════════════════
+function simInit() {
+  carregarGrupos('imovel');
+  document.getElementById('btn-imovel').addEventListener('click', () => setModalidade('imovel'));
+  document.getElementById('btn-auto').addEventListener('click', () => setModalidade('auto'));
+  document.getElementById('btn-back-grupos').addEventListener('click', voltarGrupos);
+  document.getElementById('btn-sem-redutor').addEventListener('click', () => setReductor(false));
+  document.getElementById('btn-com-redutor').addEventListener('click', () => setReductor(true));
+  document.getElementById('btn-excel').addEventListener('click', gerarExcel);
+  document.getElementById('btn-pdf').addEventListener('click', gerarPdf);
+}
+
+function setModalidade(m) {
+  if (m === sim.modalidade) return;
+  sim.modalidade = m;
+  sim.items = [];          // limpa simulação ao trocar modalidade
+  sim.view = 'grupos';
+  document.getElementById('btn-imovel').classList.toggle('active', m === 'imovel');
+  document.getElementById('btn-auto').classList.toggle('active', m === 'auto');
+  voltarGrupos();
+  carregarGrupos(m);
+  renderSimulacao();
+}
+
+async function carregarGrupos(modalidade) {
+  const grid = document.getElementById('sim-grupos-grid');
+  grid.innerHTML = '<div class="loading">Carregando grupos...</div>';
+  try {
+    sim.grupos = await apiGet('/api/simulador/grupos?modalidade=' + modalidade);
+    renderGrupos();
+  } catch(e) {
+    grid.innerHTML = `<div class="loading">Erro ao carregar grupos.</div>`;
+  }
+}
+
+// ══════════════════════════════════════════════════
+//  SIMULADOR — renderizar grupos
+// ══════════════════════════════════════════════════
+function renderGrupos() {
+  const grid = document.getElementById('sim-grupos-grid');
+  if (!sim.grupos.length) { grid.innerHTML = '<div class="loading">Nenhum grupo encontrado.</div>'; return; }
+
+  grid.innerHTML = sim.grupos.map(g => {
+    const num = g.numero_grupo;
+    const media = medias[num];
+    const semMedia = !!g.sem_media_contemplacao;
+    const mediaTag = semMedia
+      ? `<span class="media-tag no-media">Sem histórico</span>`
+      : `<span class="media-tag">${media || '—'}</span>`;
+    const mediaTexto = semMedia
+      ? `<div class="media-texto">Este grupo ainda não tem uma média de contemplação, observar mais detalhes na aba de Métricas.</div>`
+      : `<div class="media-texto">Nos últimos 12 meses este grupo está com uma média de contemplação de <strong>${media}</strong>.</div>`;
+    const botaoMetricas = semMedia
+      ? `<button class="btn-outline btn-sm" onclick="switchTab('metricas',{grupo:${num}})">📊 Ver Métricas</button>`
+      : '';
+    return `
+      <div class="grupo-card">
+        <div class="num">Grupo ${num}</div>
+        ${mediaTag}
+        ${mediaTexto}
+        <div class="card-actions">
+          <button class="btn-primary btn-sm" onclick="abrirGrupo(${num})">Ver cotas →</button>
+          ${botaoMetricas}
+        </div>
+      </div>`;
+  }).join('');
+}
+
+// ══════════════════════════════════════════════════
+//  SIMULADOR — abrir grupo (cotas)
+// ══════════════════════════════════════════════════
+async function abrirGrupo(numGrupo) {
+  const g = sim.grupos.find(x => x.numero_grupo === numGrupo);
+  if (!g) return;
+  sim.grupoAtual = g;
+  sim.usarReductor = false;
+
+  document.getElementById('cotas-titulo').textContent =
+    `Grupo ${numGrupo} — ${sim.modalidade === 'imovel' ? '🏠 Imóvel' : '🚗 Auto'}`;
+
+  renderGrupoInfo(g);
+
+  const tbody = document.getElementById('cotas-tbody');
+  tbody.innerHTML = '<tr><td colspan="5" class="loading">Carregando cotas...</td></tr>';
+  showView('cotas');
+
+  try {
+    sim.cotas = await apiGet(`/api/simulador/cotas?grupo=${numGrupo}&modalidade=${sim.modalidade}`);
+    sim.temReductor = sim.cotas.some(c => c.redutor_parcela === 0.5);
+
+    const tw = document.getElementById('redutor-toggle-wrap');
+    tw.style.display = sim.temReductor ? '' : 'none';
+    if (sim.temReductor) {
+      document.getElementById('btn-sem-redutor').classList.add('active');
+      document.getElementById('btn-com-redutor').classList.remove('active');
+    }
+
+    renderCotas();
+  } catch(e) {
+    tbody.innerHTML = `<tr><td colspan="5">Erro ao carregar cotas.</td></tr>`;
+  }
+}
+
+function renderGrupoInfo(g) {
+  const strip = document.getElementById('grupo-info-strip');
+  const fmt = v => v != null ? (v * 100).toFixed(2) + '%' : '—';
+  strip.innerHTML = [
+    ['Taxa Adm.', fmt(g.taxa_adm)],
+    ['Fundo de Reserva', fmt(g.fundo_reserva)],
+    ['Índice Reajuste', g.reajuste || '—'],
+    ['Mês Reajuste', g.mes_reajuste || '—'],
+    ['Prazo Restante', g.prazo_restante ? g.prazo_restante + ' meses' : '—'],
+    ['Prazo Total', g.prazo_total ? g.prazo_total + ' meses' : '—'],
+    ['Lance Emb. Máx.', g.lance_embutido_max != null ? (g.lance_embutido_max * 100).toFixed(0) + '%' : '—'],
+  ].map(([l,v]) => `<div class="info-item"><div class="label">${l}</div><div class="value">${v}</div></div>`).join('');
+}
+
+function renderCotas() {
+  const tbody = document.getElementById('cotas-tbody');
+  let visibles = sim.cotas;
+
+  if (sim.temReductor) {
+    const target = sim.usarReductor ? 0.5 : 0;
+    visibles = sim.cotas.filter(c => c.redutor_parcela === target);
+  }
+
+  if (!visibles.length) {
+    tbody.innerHTML = '<tr><td colspan="5" style="color:var(--muted);text-align:center;padding:24px">Nenhuma cota neste plano.</td></tr>';
+    return;
+  }
+
+  tbody.innerHTML = visibles.map((c, i) => `
+    <tr>
+      <td><strong>${brl(c.bem_referencia)}</strong></td>
+      <td>${brl(c.cota)}</td>
+      <td class="text-right">${brl(c.parcela)}/mês</td>
+      <td class="text-center"><input type="number" class="qtde-input" id="qtde-${i}" value="1" min="1" max="99"/></td>
+      <td class="text-center">
+        <button class="btn-primary btn-sm" onclick="addItem(${i})">+ Add</button>
+      </td>
+    </tr>`).join('');
+
+  // guarda as cotas visíveis para referência no addItem
+  window._cotasVisiveis = visibles;
+}
+
+// ══════════════════════════════════════════════════
+//  SIMULADOR — adicionar item
+// ══════════════════════════════════════════════════
+function addItem(idx) {
+  const cota = window._cotasVisiveis[idx];
+  const qtde = parseInt(document.getElementById('qtde-' + idx).value) || 1;
+  const g = sim.grupoAtual;
+
+  // verifica se já existe item igual (mesmo grupo+crédito+parcela+redutor)
+  const existing = sim.items.find(it =>
+    it.numero_grupo === g.numero_grupo &&
+    it.bem_referencia === cota.bem_referencia &&
+    it.parcela === cota.parcela &&
+    it.redutor_parcela === cota.redutor_parcela
+  );
+
+  if (existing) {
+    existing.qtde += qtde;
+  } else {
+    sim.items.push({
+      numero_grupo: g.numero_grupo,
+      modalidade: sim.modalidade,
+      bem_referencia: cota.bem_referencia,
+      cota: cota.cota,
+      parcela: cota.parcela,
+      redutor_parcela: cota.redutor_parcela,
+      qtde,
+      lance_embutido_max: g.lance_embutido_max,
+      taxa_adm: g.taxa_adm,
+      fundo_reserva: g.fundo_reserva
+    });
+  }
+
+  renderSimulacao();
+
+  // feedback visual
+  const btn = document.querySelector(`#cotas-tbody tr:nth-child(${idx+1}) button`);
+  if (btn) { btn.textContent = '✓ Adicionado'; btn.disabled = true; setTimeout(() => { btn.textContent = '+ Add'; btn.disabled = false; }, 1200); }
+}
+
+function removerItem(idx) {
+  sim.items.splice(idx, 1);
+  renderSimulacao();
+}
+
+function alterarQtde(idx, delta) {
+  sim.items[idx].qtde = Math.max(1, sim.items[idx].qtde + delta);
+  renderSimulacao();
+}
+
+// ══════════════════════════════════════════════════
+//  SIMULADOR — renderizar simulação + resumo
+// ══════════════════════════════════════════════════
+function renderSimulacao() {
+  const empty = document.getElementById('sim-empty');
+  const table = document.getElementById('sim-items-table');
+  const tbody = document.getElementById('sim-items-tbody');
+  const resumo = document.getElementById('resumo-grid');
+
+  if (!sim.items.length) {
+    empty.style.display = '';
+    table.style.display = 'none';
+    resumo.innerHTML = '<div class="empty-sim" style="text-align:left;padding:12px 0;background:none">Adicione cotas para ver o resumo.</div>';
+    return;
+  }
+
+  empty.style.display = 'none';
+  table.style.display = '';
+
+  tbody.innerHTML = sim.items.map((it, i) => {
+    const lanceR = it.bem_referencia * it.lance_embutido_max * it.qtde;
+    const credContemplado = (it.bem_referencia - it.bem_referencia * it.lance_embutido_max) * it.qtde;
+    const tagReductor = it.redutor_parcela === 0.5
+      ? '<span class="tag-redutor">50% Red.</span>'
+      : '<span class="tag-sem-redutor">Padrão</span>';
+    const modLabel = it.modalidade === 'imovel' ? '🏠' : '🚗';
+    return `
+      <tr>
+        <td><strong>${it.numero_grupo}</strong></td>
+        <td>${modLabel}</td>
+        <td>${brl(it.bem_referencia)}</td>
+        <td class="text-right">${brl(it.parcela * it.qtde)}</td>
+        <td>${tagReductor}</td>
+        <td class="text-center" style="white-space:nowrap">
+          <button class="btn-ghost btn-sm" onclick="alterarQtde(${i},-1)">−</button>
+          <strong style="margin:0 6px">${it.qtde}</strong>
+          <button class="btn-ghost btn-sm" onclick="alterarQtde(${i},1)">+</button>
+        </td>
+        <td class="text-right">${(it.lance_embutido_max*100).toFixed(0)}%</td>
+        <td class="text-right">${brl(lanceR)}</td>
+        <td class="text-right">${brl(credContemplado)}</td>
+        <td><button class="btn-danger btn-sm" onclick="removerItem(${i})">✕</button></td>
+      </tr>`;
+  }).join('');
+
+  // totais
+  const totalQtde = sim.items.reduce((a,it) => a + it.qtde, 0);
+  const totalCred = sim.items.reduce((a,it) => a + it.bem_referencia * it.qtde, 0);
+  const totalParcela = sim.items.reduce((a,it) => a + it.parcela * it.qtde, 0);
+  const totalLance = sim.items.reduce((a,it) => a + it.bem_referencia * it.lance_embutido_max * it.qtde, 0);
+  const totalCont = sim.items.reduce((a,it) => a + (it.bem_referencia - it.bem_referencia * it.lance_embutido_max) * it.qtde, 0);
+
+  resumo.innerHTML = `
+    <div class="resumo-row"><span>Total de cotas</span><strong>${totalQtde}</strong></div>
+    <div class="resumo-row"><span>Crédito total</span><strong>${brl(totalCred)}</strong></div>
+    <div class="resumo-row"><span>Parcelas/mês</span><strong>${brl(totalParcela)}</strong></div>
+    <div class="resumo-row"><span>Lance embutido (R$)</span><strong>${brl(totalLance)}</strong></div>
+    <div class="resumo-row"><span>Crédito contemplado</span><strong>${brl(totalCont)}</strong></div>`;
+}
+
+// ══════════════════════════════════════════════════
+//  SIMULADOR — toggle redutor
+// ══════════════════════════════════════════════════
+function setReductor(usar) {
+  sim.usarReductor = usar;
+  document.getElementById('btn-sem-redutor').classList.toggle('active', !usar);
+  document.getElementById('btn-com-redutor').classList.toggle('active', usar);
+  renderCotas();
+}
+
+// ══════════════════════════════════════════════════
+//  SIMULADOR — navegação de views
+// ══════════════════════════════════════════════════
+function showView(view) {
+  sim.view = view;
+  document.getElementById('sim-grupos-view').style.display = view === 'grupos' ? '' : 'none';
+  document.getElementById('sim-cotas-view').style.display = view === 'cotas' ? '' : 'none';
+}
+
+function voltarGrupos() {
+  showView('grupos');
+  sim.grupoAtual = null;
+}
+
+// ══════════════════════════════════════════════════
+//  EXPORT — Excel
+// ══════════════════════════════════════════════════
+function gerarExcel() {
+  if (!sim.items.length) { alert('Adicione ao menos uma cota antes de exportar.'); return; }
+
+  const cabecalho = ['Grupo','Modalidade','Crédito (R$)','Cota (R$)','Parcela (R$)','Qtde','Redutor','Lance Emb. %','Lance Emb. (R$)','Créd. Contemplado (R$)'];
+  const linhas = sim.items.map(it => {
+    const lanceR = it.bem_referencia * it.lance_embutido_max * it.qtde;
+    const cont = (it.bem_referencia - it.bem_referencia * it.lance_embutido_max) * it.qtde;
+    return [
+      it.numero_grupo,
+      it.modalidade === 'imovel' ? 'Imóvel' : 'Auto',
+      it.bem_referencia,
+      it.cota,
+      it.parcela * it.qtde,
+      it.qtde,
+      it.redutor_parcela === 0.5 ? '50%' : '0%',
+      (it.lance_embutido_max * 100).toFixed(0) + '%',
+      lanceR,
+      cont
+    ];
+  });
+
+  const totalRow = [
+    'TOTAL','',
+    sim.items.reduce((a,it)=>a+it.bem_referencia*it.qtde,0),'',
+    sim.items.reduce((a,it)=>a+it.parcela*it.qtde,0),
+    sim.items.reduce((a,it)=>a+it.qtde,0),'','',
+    sim.items.reduce((a,it)=>a+it.bem_referencia*it.lance_embutido_max*it.qtde,0),
+    sim.items.reduce((a,it)=>a+(it.bem_referencia-it.bem_referencia*it.lance_embutido_max)*it.qtde,0)
+  ];
+
+  const ws = XLSX.utils.aoa_to_sheet([cabecalho, ...linhas, [], totalRow]);
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, 'Simulação');
+  XLSX.writeFile(wb, `simulacao-assessores-${new Date().toISOString().slice(0,10)}.xlsx`);
+}
+
+// ══════════════════════════════════════════════════
+//  EXPORT — PDF
+// ══════════════════════════════════════════════════
+function gerarPdf() {
+  if (!sim.items.length) { alert('Adicione ao menos uma cota antes de exportar.'); return; }
+
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ orientation:'landscape', unit:'mm', format:'a4' });
+
+  doc.setFontSize(14);
+  doc.setFont(undefined,'bold');
+  doc.text('Simulação de Consórcio', 14, 18);
+  doc.setFont(undefined,'normal');
+  doc.setFontSize(10);
+  doc.setTextColor(100);
+  doc.text(`Gerado em ${new Date().toLocaleDateString('pt-BR')} · ${new Date().toLocaleTimeString('pt-BR')}`, 14, 25);
+  doc.setTextColor(0);
+
+  const head = [['Grupo','Mod.','Crédito','Cota','Parcela','Qtde','Redutor','Lance %','Lance R$','Contemplado']];
+  const body = sim.items.map(it => {
+    const lanceR = it.bem_referencia * it.lance_embutido_max * it.qtde;
+    const cont = (it.bem_referencia - it.bem_referencia * it.lance_embutido_max) * it.qtde;
+    return [
+      it.numero_grupo,
+      it.modalidade === 'imovel' ? 'Imóvel' : 'Auto',
+      brl(it.bem_referencia),
+      brl(it.cota),
+      brl(it.parcela * it.qtde),
+      it.qtde,
+      it.redutor_parcela === 0.5 ? '50%' : '0%',
+      (it.lance_embutido_max*100).toFixed(0)+'%',
+      brl(lanceR),
+      brl(cont)
+    ];
+  });
+
+  doc.autoTable({
+    head, body,
+    startY: 30,
+    styles: { fontSize: 9, cellPadding: 3 },
+    headStyles: { fillColor: [11,110,246], textColor:255, fontStyle:'bold' },
+    alternateRowStyles: { fillColor: [245,247,251] },
+    foot: [[
+      'TOTAL','','',
+      '',
+      brl(sim.items.reduce((a,it)=>a+it.parcela*it.qtde,0)),
+      sim.items.reduce((a,it)=>a+it.qtde,0),
+      '','',
+      brl(sim.items.reduce((a,it)=>a+it.bem_referencia*it.lance_embutido_max*it.qtde,0)),
+      brl(sim.items.reduce((a,it)=>a+(it.bem_referencia-it.bem_referencia*it.lance_embutido_max)*it.qtde,0))
+    ]],
+    footStyles: { fillColor:[230,237,255], fontStyle:'bold', textColor:30 }
+  });
+
+  // Resumo
+  const yF = doc.lastAutoTable.finalY + 8;
+  doc.setFontSize(10);
+  doc.setFont(undefined,'bold');
+  doc.text('Resumo da Proposta', 14, yF);
+  doc.setFont(undefined,'normal');
+  const totalCred = sim.items.reduce((a,it)=>a+it.bem_referencia*it.qtde,0);
+  const totalParc = sim.items.reduce((a,it)=>a+it.parcela*it.qtde,0);
+  const totalCont = sim.items.reduce((a,it)=>a+(it.bem_referencia-it.bem_referencia*it.lance_embutido_max)*it.qtde,0);
+  const linhasRes = [
+    `Total crédito: ${brl(totalCred)}`,
+    `Total parcelas/mês: ${brl(totalParc)}`,
+    `Total crédito contemplado: ${brl(totalCont)}`
+  ];
+  linhasRes.forEach((l,i) => doc.text(l, 14, yF + 6 + i*5));
+
+  doc.save(`simulacao-assessores-${new Date().toISOString().slice(0,10)}.pdf`);
+}
+
+// ══════════════════════════════════════════════════
+//  HELPERS
+// ══════════════════════════════════════════════════
+function brl(v) {
+  if (v == null) return '—';
+  return 'R$ ' + Number(v).toLocaleString('pt-BR', { minimumFractionDigits:2, maximumFractionDigits:2 });
+}
+function esc(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+// ══════════════════════════════════════════════════
+//  BOOT
+// ══════════════════════════════════════════════════
+(async () => {
+  const token = getToken();
+  if (token) {
+    try {
+      const r = await fetch(`${API}/me`, { headers:{ Authorization:'Bearer '+token }});
+      if (r.ok) {
+        const u = await r.json();
+        document.getElementById('hdr-nome').textContent = u.assessor || u.email;
+        showApp();
+        return;
       }
-      showLoginPanel();
-    })();
-  </script>
+    } catch(e) { /* sessão expirada */ }
+    setToken(null);
+  }
+  document.getElementById('screen-login').style.display = 'flex';
+})();
+</script>
 </body>
 </html>
