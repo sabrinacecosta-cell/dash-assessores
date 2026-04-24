@@ -1,15 +1,10 @@
 // backend/scripts/seed_simulador.js
 // Cria as tabelas simulador_grupos e simulador_cotas no SQLite e popula com dados.
-// Uso: node backend/scripts/seed_simulador.js
+// Uso standalone: node backend/scripts/seed_simulador.js
+// Uso como módulo:  require('./scripts/seed_simulador')(db)
 
 const sqlite3 = require('sqlite3').verbose();
 const path = require('path');
-
-const DB_PATH = path.join(__dirname, '..', 'vendas.db');
-const db = new sqlite3.Database(DB_PATH, sqlite3.OPEN_READWRITE | sqlite3.OPEN_CREATE, err => {
-  if (err) { console.error('Erro abrindo DB:', err.message); process.exit(1); }
-  console.log('DB aberto:', DB_PATH);
-});
 
 const grupos_imovel = [
   [1035, 'imovel', 'Linear', 0.20, 0.05, 'INPC', 'JANEIRO',  0.50, 114, 200, 0.032147, 0],
@@ -349,15 +344,15 @@ const cotas_auto = [
   [2133,'auto', 80000,  80000.00, 1189.61, 0],
 ];
 
-function run(sql, params = []) {
-  return new Promise((resolve, reject) => {
-    db.run(sql, params, function(err) {
-      if (err) reject(err); else resolve(this);
-    });
+function makeRun(db) {
+  return (sql, params = []) => new Promise((resolve, reject) => {
+    db.run(sql, params, function(err) { if (err) reject(err); else resolve(this); });
   });
 }
 
-async function seed() {
+async function seed(db) {
+  const run = makeRun(db);
+
   await run(`CREATE TABLE IF NOT EXISTS simulador_grupos (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     numero_grupo INTEGER NOT NULL,
@@ -394,27 +389,27 @@ async function seed() {
     (numero_grupo,modalidade,tipo,taxa_adm,fundo_reserva,reajuste,mes_reajuste,lance_embutido_max,prazo_restante,prazo_total,media_contemplacao_12m,sem_media_contemplacao)
     VALUES (?,?,?,?,?,?,?,?,?,?,?,?)`;
 
-  for (const g of [...grupos_imovel, ...grupos_auto]) {
-    await run(stmt_g, g);
-  }
+  for (const g of [...grupos_imovel, ...grupos_auto]) await run(stmt_g, g);
   console.log(`✔ ${grupos_imovel.length + grupos_auto.length} grupos inseridos`);
 
   const stmt_c = `INSERT INTO simulador_cotas
     (numero_grupo,modalidade,bem_referencia,cota,parcela,redutor_parcela)
     VALUES (?,?,?,?,?,?)`;
 
-  let total_cotas = 0;
-  for (const c of [...cotas_imovel, ...cotas_auto]) {
-    await run(stmt_c, c);
-    total_cotas++;
-  }
-  console.log(`✔ ${total_cotas} cotas inseridas`);
-
-  db.close(() => console.log('✅ Seed concluído!'));
+  let total = 0;
+  for (const c of [...cotas_imovel, ...cotas_auto]) { await run(stmt_c, c); total++; }
+  console.log(`✔ ${total} cotas inseridas`);
 }
 
-seed().catch(err => {
-  console.error('Erro no seed:', err);
-  db.close();
-  process.exit(1);
-});
+module.exports = seed;
+
+// Execução standalone: node scripts/seed_simulador.js
+if (require.main === module) {
+  const DB_PATH = path.join(__dirname, '..', 'vendas.db');
+  const db = new sqlite3.Database(DB_PATH, sqlite3.OPEN_READWRITE | sqlite3.OPEN_CREATE, err => {
+    if (err) { console.error('Erro abrindo DB:', err.message); process.exit(1); }
+  });
+  seed(db)
+    .then(() => { console.log('✅ Seed concluído!'); db.close(); })
+    .catch(err => { console.error('Erro:', err); db.close(); process.exit(1); });
+}

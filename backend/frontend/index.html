@@ -290,7 +290,9 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
 
 <script>
-const API = 'http://localhost:3001';
+// Em produção (Railway) o frontend é servido pelo próprio Express — usa URL relativa.
+// Abrindo como arquivo local, cai no localhost.
+const API = (location.protocol === 'file:') ? 'http://localhost:3001' : '';
 const TOKEN_KEY = 'auth_token_v2';
 
 // ══════════════════════════════════════════════════
